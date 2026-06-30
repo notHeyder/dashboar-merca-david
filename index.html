@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mercado Público de David – Gestión</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <!-- Favicon SVG inline -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23E91E8C'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 26 L32 12 L54 26'/%3E%3Crect x='18' y='36' width='10' height='16' rx='2'/%3E%3Crect x='36' y='30' width='10' height='22' rx='2'/%3E%3Cline x1='10' y1='52' x2='54' y2='52'/%3E%3Cpath d='M10 26 L10 52'/%3E%3Cpath d='M54 26 L54 52'/%3E%3C/g%3E%3C/svg%3E"/>
+</head>
+<body>
+
+<!-- ═══════════════ LOGIN SCREEN ═══════════════ -->
+<div id="loginScreen" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;background:#0d0d12;background-image:radial-gradient(ellipse 60% 50% at 85% -10%,rgba(233,30,140,.22) 0%,transparent 70%),radial-gradient(ellipse 50% 45% at -5% 100%,rgba(99,40,180,.18) 0%,transparent 65%),radial-gradient(circle,rgba(255,255,255,.035) 1px,transparent 1px);background-size:100% 100%,100% 100%,28px 28px;">
+  <div style="position:fixed;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent 0%,rgba(233,30,140,.6) 30%,rgba(180,80,255,.5) 55%,rgba(233,30,140,.4) 75%,transparent 100%);z-index:10000;pointer-events:none"></div>
+  <div style="position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(135deg,rgba(233,30,140,.04) 1px,transparent 1px),linear-gradient(225deg,rgba(233,30,140,.04) 1px,transparent 1px);background-size:60px 60px;"></div>
+  <div style="position:relative;z-index:1;width:100%;max-width:420px;padding:20px;">
+    <div style="text-align:center;margin-bottom:32px;">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;background:var(--pink);border-radius:14px;margin-bottom:14px;box-shadow:0 8px 32px rgba(233,30,140,.4);">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <path d="M9 22V12h6v10"/>
+          <path d="M2 9h20"/>
+          <path d="M8 2l-2 7M16 2l2 7"/>
+        </svg>
+      </div>
+      <div style="font-size:1.1rem;font-weight:700;color:var(--text);line-height:1.2;">Mercado Público</div>
+      <div style="font-size:.78rem;color:var(--text-muted);margin-top:3px;">David, Chiriquí &mdash; Panel de Gestión</div>
+    </div>
+    <div style="background:rgba(18,16,26,.92);border:1px solid rgba(233,30,140,.2);border-radius:14px;padding:28px;box-shadow:0 24px 80px rgba(0,0,0,.6);backdrop-filter:blur(24px);">
+      <h2 style="font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:22px;">Iniciar sesión</h2>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="fg">
+          <label>Usuario</label>
+          <input id="loginUser" type="text" placeholder="admin" autocomplete="username"/>
+        </div>
+        <div class="fg">
+          <label>Contraseña</label>
+          <input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password"/>
+        </div>
+      </div>
+      <p id="loginErr" style="color:var(--red);font-size:.78rem;font-weight:500;min-height:18px;margin-top:12px;"></p>
+      <button id="loginBtn" onclick="handleLogin()" style="margin-top:4px;width:100%;background:var(--pink);color:#fff;border:none;padding:11px;border-radius:8px;font-size:.88rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:0 4px 20px rgba(233,30,140,.35);">
+        Ingresar
+      </button>
+    </div>
+    <p style="text-align:center;font-size:.72rem;color:var(--text-dim);margin-top:18px;">Sistema de gestión interno &middot; Solo personal autorizado</p>
+  </div>
+</div>
+
+<!-- ═══════════════ APP ROOT ═══════════════ -->
+<div id="appRoot" style="display:none;width:100%;min-height:100vh;">
+
+<!-- Overlay para cerrar sidebar en móvil -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-cube">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <path d="M9 22V12h6v10"/>
+        <path d="M2 9h20"/>
+        <path d="M8 2l-2 7M16 2l2 7"/>
+      </svg>
+    </div>
+    <div class="brand-label">
+      <span class="brand-name">Mercado Público</span>
+      <span class="brand-city">David, Chiriquí</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="nav-btn active" data-section="dashboard">
+      <svg class="nav-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Analytics</span>
+    </button>
+    <button class="nav-btn" data-section="arrendatarios">
+      <svg class="nav-ico" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.87"/></svg>
+      <span>Arrendatarios</span>
+    </button>
+    <button class="nav-btn" data-section="puestos">
+      <svg class="nav-ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Puestos Comerciales</span>
+    </button>
+    <button class="nav-btn" data-section="productos">
+      <svg class="nav-ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      <span>Productos</span>
+    </button>
+    <button class="nav-btn" data-section="pagos">
+      <svg class="nav-ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span>Pagos</span>
+    </button>
+    <button class="nav-btn" data-section="sectores">
+      <svg class="nav-ico" viewBox="0 0 24 24"><path d="M3 3h7v7H3z"/><path d="M14 3h7v7h-7z"/><path d="M3 14h7v7H3z"/><path d="M14 14h7v7h-7z"/></svg>
+      <span>Sectores</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="conn-badge" id="connBadge">
+      <span class="conn-dot" id="connDot"></span>
+      <span id="connLabel">Sin conexión</span>
+    </div>
+    <button id="btnAdminPanel" class="nav-btn nav-config" onclick="openAdminPanel()" style="font-size:.78rem;gap:8px;">
+      <svg class="nav-ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/><path d="M16 11l1.5 1.5L21 9"/></svg>
+      <span>Administradores</span>
+    </button>
+    <button class="nav-btn nav-config" onclick="handleLogout()" style="font-size:.78rem;gap:8px;color:var(--red);">
+      <svg class="nav-ico" viewBox="0 0 24 24" style="stroke:var(--red)"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span>Cerrar sesión</span>
+    </button>
+  </div>
+</aside>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" id="menuToggle">
+        <svg viewBox="0 0 24 24" width="20" height="20"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <h1 class="page-title" id="pageTitle">Analytics</h1>
+    </div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" width="15" height="15" class="search-ico"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="topbar-search" placeholder="Buscar…" id="globalSearch" oninput="onGlobalSearch()"/>
+      </div>
+      <div class="topbar-user" onclick="openProfileModal()" title="Cambiar foto de perfil">
+        <div class="user-avatar" id="topbarAvatar">MP</div>
+        <div class="user-info">
+          <span class="user-name">Administrador</span>
+          <span class="user-role">Admin</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ─── DASHBOARD ─── -->
+  <section class="page active" id="page-dashboard">
+    <div class="stats-row" id="statsRow">
+      <div class="stat-card" onclick="goSection('arrendatarios')">
+        <div class="stat-top">
+          <div>
+            <div class="stat-title">Total Arrendatarios</div>
+            <div class="stat-num" id="stArrendatarios">–</div>
+          </div>
+          <div class="stat-icon-wrap">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+          </div>
+        </div>
+        <div class="stat-meta">
+          <span class="badge-stat">Activos</span>
+          <span class="stat-sub" id="stArrendatariosActivos">–</span>
+        </div>
+      </div>
+
+      <div class="stat-card" onclick="goSection('puestos')">
+        <div class="stat-top">
+          <div>
+            <div class="stat-title">Puestos Totales</div>
+            <div class="stat-num" id="stPuestos">–</div>
+          </div>
+          <div class="stat-icon-wrap">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          </div>
+        </div>
+        <div class="stat-meta">
+          <span class="badge-stat badge-green">Arrendados</span>
+          <span class="stat-sub" id="stPuestosArr">–</span>
+        </div>
+      </div>
+
+      <div class="stat-card" onclick="goSection('puestos')">
+        <div class="stat-top">
+          <div>
+            <div class="stat-title">Disponibles</div>
+            <div class="stat-num" id="stDisponibles">–</div>
+          </div>
+          <div class="stat-icon-wrap">
+            <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+        </div>
+        <div class="stat-meta">
+          <span class="badge-stat badge-yellow">Mantenimiento</span>
+          <span class="stat-sub" id="stMantenimiento">–</span>
+        </div>
+      </div>
+
+      <div class="stat-card stat-card-pink" onclick="goSection('productos')">
+        <div class="stat-top">
+          <div>
+            <div class="stat-title">Total Productos</div>
+            <div class="stat-num" id="stProductos">–</div>
+          </div>
+          <div class="stat-icon-wrap">
+            <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </div>
+        </div>
+        <div class="stat-meta">
+          <span class="badge-stat badge-pink">Activos</span>
+          <span class="stat-sub" id="stProductosActivos">–</span>
+        </div>
+      </div>
+
+      <div class="stat-card" onclick="goSection('pagos')">
+        <div class="stat-top">
+          <div>
+            <div class="stat-title">Recaudado</div>
+            <div class="stat-num" id="stPagos">–</div>
+          </div>
+          <div class="stat-icon-wrap">
+            <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          </div>
+        </div>
+        <div class="stat-meta">
+          <span class="badge-stat badge-yellow">Pendientes</span>
+          <span class="stat-sub" id="stPagosPend">–</span>
+        </div>
+      </div>
+
+      <div class="stat-card" onclick="goSection('sectores')">
+        <div class="stat-top">
+          <div>
+            <div class="stat-title">Sectores</div>
+            <div class="stat-num" id="stSectores">–</div>
+          </div>
+          <div class="stat-icon-wrap">
+            <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3z"/><path d="M14 3h7v7h-7z"/><path d="M3 14h7v7H3z"/></svg>
+          </div>
+        </div>
+        <div class="stat-meta">
+          <span class="badge-stat badge-green">Activos</span>
+          <span class="stat-sub" id="stSectoresAct">–</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-panels">
+      <div class="dash-panel">
+        <div class="panel-header">
+          <h2>Arrendatarios Recientes</h2>
+          <button class="btn-ver" onclick="goSection('arrendatarios')">Ver todos</button>
+        </div>
+        <div class="mini-list" id="miniArrendatarios"></div>
+      </div>
+      <div class="dash-panel">
+        <div class="panel-header">
+          <h2>Últimos Puestos</h2>
+          <button class="btn-ver" onclick="goSection('puestos')">Ver todos</button>
+        </div>
+        <div class="mini-list" id="miniPuestos"></div>
+      </div>
+      <div class="dash-panel">
+        <div class="panel-header">
+          <h2>Productos Recientes</h2>
+          <button class="btn-ver" onclick="goSection('productos')">Ver todos</button>
+        </div>
+        <div class="mini-list" id="miniProductos"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── ARRENDATARIOS ─── -->
+  <section class="page" id="page-arrendatarios">
+    <div class="page-toolbar">
+      <div class="toolbar-left">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" width="14" height="14" class="search-ico"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="table-search" placeholder="Buscar arrendatario…" oninput="filterTable('arrendatarios')"/>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="openForm('arrendatario')">
+        <svg viewBox="0 0 24 24" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nuevo Arrendatario
+      </button>
+    </div>
+    <div class="table-card">
+      <table class="data-table">
+        <thead><tr>
+          <th>Cédula</th><th>Nombre</th><th>Teléfono</th><th>Email</th>
+          <th>Estado</th><th>Registro</th><th>Acciones</th>
+        </tr></thead>
+        <tbody id="tbArrendatarios"></tbody>
+      </table>
+      <div class="empty-state" id="emptyArr" style="display:none">
+        <span>👤</span><p>Sin arrendatarios registrados.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PUESTOS ─── -->
+  <section class="page" id="page-puestos">
+    <div class="page-toolbar">
+      <div class="toolbar-left">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" width="14" height="14" class="search-ico"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="table-search" placeholder="Buscar puesto…" oninput="filterTable('puestos')"/>
+        </div>
+        <div class="filter-chips" id="filterPuestos">
+          <button class="chip active" data-filter="all">Todos</button>
+          <button class="chip" data-filter="disponible">Disponibles</button>
+          <button class="chip" data-filter="arrendado">Arrendados</button>
+          <button class="chip" data-filter="mantenimiento">Mantenimiento</button>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="openForm('puesto')">
+        <svg viewBox="0 0 24 24" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nuevo Puesto
+      </button>
+    </div>
+    <div class="table-card">
+      <table class="data-table" id="tblPuestos">
+        <thead><tr>
+          <th>N° Puesto</th><th>Local</th><th>Sector</th><th>Área m²</th>
+          <th>Estado</th><th>Arrendatario</th><th>Renta/Mes</th><th>Acciones</th>
+        </tr></thead>
+        <tbody id="tbPuestos"></tbody>
+      </table>
+      <div class="empty-state" id="emptyPuestos" style="display:none">
+        <span>🏪</span><p>Sin puestos registrados.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PRODUCTOS ─── -->
+  <section class="page" id="page-productos">
+    <div class="page-toolbar">
+      <div class="toolbar-left">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" width="14" height="14" class="search-ico"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="table-search" placeholder="Buscar producto…" oninput="filterTable('productos')"/>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="openForm('producto')">
+        <svg viewBox="0 0 24 24" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nuevo Producto
+      </button>
+    </div>
+    <div class="table-card">
+      <table class="data-table" id="tblProductos">
+        <thead><tr>
+          <th>Nombre</th><th>Categoría</th><th>Precio</th><th>Unidad</th>
+          <th>Puesto</th><th>Estado</th><th>Acciones</th>
+        </tr></thead>
+        <tbody id="tbProductos"></tbody>
+      </table>
+      <div class="empty-state" id="emptyProd" style="display:none">
+        <span>📦</span><p>Sin productos registrados.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PAGOS ─── -->
+  <section class="page" id="page-pagos">
+    <div class="page-toolbar">
+      <div class="toolbar-left">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" width="14" height="14" class="search-ico"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="table-search" placeholder="Buscar pago…" oninput="filterTable('pagos')"/>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="openForm('pago')">
+        <svg viewBox="0 0 24 24" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Registrar Pago
+      </button>
+    </div>
+    <div class="table-card">
+      <table class="data-table">
+        <thead><tr>
+          <th>Fecha</th><th>Arrendatario</th><th>Puesto</th><th>Concepto</th>
+          <th>Monto</th><th>Método</th><th>Estado</th><th>Acciones</th>
+        </tr></thead>
+        <tbody id="tbPagos"></tbody>
+      </table>
+      <div class="empty-state" id="emptyPagos" style="display:none">
+        <span>💳</span><p>Sin pagos registrados.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SECTORES ─── -->
+  <section class="page" id="page-sectores">
+    <div class="page-toolbar">
+      <div class="toolbar-left">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" width="14" height="14" class="search-ico"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="table-search" placeholder="Buscar sector…" oninput="filterTable('sectores')"/>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="openForm('sector')">
+        <svg viewBox="0 0 24 24" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nuevo Sector
+      </button>
+    </div>
+    <div class="table-card">
+      <table class="data-table">
+        <thead><tr>
+          <th>Nombre</th><th>Descripción</th><th>Capacidad</th><th>Encargado</th>
+          <th>Estado</th><th>Acciones</th>
+        </tr></thead>
+        <tbody id="tbSectores"></tbody>
+      </table>
+      <div class="empty-state" id="emptySectores" style="display:none">
+        <span>🗂️</span><p>Sin sectores registrados.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- Modal Arrendatario -->
+<div class="modal-bg" id="mArrendatario">
+  <div class="modal">
+    <div class="modal-hd">
+      <h2 id="mArrTitle">Nuevo Arrendatario</h2>
+      <button class="modal-x" onclick="closeModal('mArrendatario')">✕</button>
+    </div>
+    <div class="modal-bd">
+      <input type="hidden" id="aId"/>
+      <div class="form-grid">
+        <div class="fg"><label>Cédula *</label><input id="aCedula" placeholder="8-123-4567"/></div>
+        <div class="fg"><label>Nombre *</label><input id="aNombre" placeholder="Juan"/></div>
+        <div class="fg"><label>Apellido *</label><input id="aApellido" placeholder="Pérez"/></div>
+        <div class="fg"><label>Teléfono</label><input id="aTel" placeholder="6xxx-xxxx"/></div>
+        <div class="fg"><label>Email</label><input id="aEmail" type="email" placeholder="correo@ejemplo.com"/></div>
+        <div class="fg"><label>Estado</label>
+          <select id="aEstado"><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select>
+        </div>
+        <div class="fg fg-full"><label>Dirección</label><input id="aDirec" placeholder="Barrio, Corregimiento, Distrito"/></div>
+      </div>
+      <p class="form-err" id="errArr"></p>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-ghost" onclick="closeModal('mArrendatario')">Cancelar</button>
+      <button class="btn-primary" onclick="saveArrendatario()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Puesto -->
+<div class="modal-bg" id="mPuesto">
+  <div class="modal modal-lg">
+    <div class="modal-hd">
+      <h2 id="mPuestoTitle">Nuevo Puesto Comercial</h2>
+      <button class="modal-x" onclick="closeModal('mPuesto')">✕</button>
+    </div>
+    <div class="modal-bd">
+      <input type="hidden" id="pId"/>
+      <div class="form-grid">
+        <div class="fg"><label>N° Puesto *</label><input id="pNum" placeholder="A-01"/></div>
+        <div class="fg"><label>Nombre del Local *</label><input id="pNom" placeholder="Tienda Las Flores"/></div>
+        <div class="fg"><label>Sector</label><input id="pSec" placeholder="Frutas, Carnes, Ropa…"/></div>
+        <div class="fg"><label>Área (m²)</label><input id="pArea" type="number" placeholder="12.50" step="0.01"/></div>
+        <div class="fg"><label>Estado</label>
+          <select id="pEst" onchange="toggleArrField()">
+            <option value="disponible">Disponible</option>
+            <option value="arrendado">Arrendado</option>
+            <option value="mantenimiento">En Mantenimiento</option>
+          </select>
+        </div>
+        <div class="fg"><label>Renta Mensual (B/.)</label><input id="pRenta" type="number" placeholder="150.00" step="0.01"/></div>
+        <div class="fg" id="pArrField"><label>Arrendatario</label>
+          <select id="pArr"><option value="">– Sin arrendatario –</option></select>
+        </div>
+        <div class="fg"><label>Inicio Contrato</label><input id="pIni" type="date"/></div>
+        <div class="fg"><label>Fin Contrato</label><input id="pFin" type="date"/></div>
+      </div>
+      <p class="form-err" id="errPuesto"></p>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-ghost" onclick="closeModal('mPuesto')">Cancelar</button>
+      <button class="btn-primary" onclick="savePuesto()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Producto -->
+<div class="modal-bg" id="mProducto">
+  <div class="modal">
+    <div class="modal-hd">
+      <h2 id="mProdTitle">Nuevo Producto</h2>
+      <button class="modal-x" onclick="closeModal('mProducto')">✕</button>
+    </div>
+    <div class="modal-bd">
+      <input type="hidden" id="prId"/>
+      <div class="form-grid">
+        <div class="fg"><label>Nombre *</label><input id="prNom" placeholder="Tomate cherry"/></div>
+        <div class="fg"><label>Categoría</label><input id="prCat" placeholder="Verduras, Frutas…"/></div>
+        <div class="fg"><label>Precio (B/.)</label><input id="prPrecio" type="number" placeholder="1.50" step="0.01"/></div>
+        <div class="fg"><label>Unidad</label>
+          <select id="prUnidad">
+            <option value="unidad">Unidad</option><option value="libra">Libra</option>
+            <option value="kilogramo">Kilogramo</option><option value="docena">Docena</option>
+            <option value="canasta">Canasta</option><option value="litro">Litro</option>
+            <option value="paquete">Paquete</option>
+          </select>
+        </div>
+        <div class="fg"><label>Puesto Comercial</label>
+          <select id="prPuesto"><option value="">– Sin puesto –</option></select>
+        </div>
+        <div class="fg"><label>Estado</label>
+          <select id="prEst"><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select>
+        </div>
+        <div class="fg fg-full"><label>Descripción</label><input id="prDesc" placeholder="Detalles del producto"/></div>
+      </div>
+      <p class="form-err" id="errProd"></p>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-ghost" onclick="closeModal('mProducto')">Cancelar</button>
+      <button class="btn-primary" onclick="saveProducto()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Pago -->
+<div class="modal-bg" id="mPago">
+  <div class="modal modal-lg">
+    <div class="modal-hd">
+      <h2 id="mPagoTitle">Registrar Pago</h2>
+      <button class="modal-x" onclick="closeModal('mPago')">✕</button>
+    </div>
+    <div class="modal-bd">
+      <input type="hidden" id="pagId"/>
+      <div class="form-grid">
+        <div class="fg"><label>Fecha *</label><input id="pagFecha" type="date"/></div>
+        <div class="fg"><label>Monto (B/.) *</label><input id="pagMonto" type="number" placeholder="150.00" step="0.01"/></div>
+        <div class="fg"><label>Arrendatario</label>
+          <select id="pagArr"><option value="">– Sin arrendatario –</option></select>
+        </div>
+        <div class="fg"><label>Puesto</label>
+          <select id="pagPuesto"><option value="">– Sin puesto –</option></select>
+        </div>
+        <div class="fg"><label>Concepto</label><input id="pagConcepto" placeholder="Renta mensual"/></div>
+        <div class="fg"><label>Mes correspondiente</label><input id="pagMes" placeholder="Julio 2025"/></div>
+        <div class="fg"><label>Método de pago</label>
+          <select id="pagMetodo">
+            <option value="efectivo">Efectivo</option>
+            <option value="transferencia">Transferencia</option>
+            <option value="cheque">Cheque</option>
+            <option value="yappy">Yappy</option>
+          </select>
+        </div>
+        <div class="fg"><label>Estado</label>
+          <select id="pagEstado">
+            <option value="pagado">Pagado</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="anulado">Anulado</option>
+          </select>
+        </div>
+        <div class="fg fg-full"><label>Nota</label><input id="pagNota" placeholder="Observaciones adicionales"/></div>
+      </div>
+      <p class="form-err" id="errPago"></p>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-ghost" onclick="closeModal('mPago')">Cancelar</button>
+      <button class="btn-primary" onclick="savePago()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Sector -->
+<div class="modal-bg" id="mSector">
+  <div class="modal">
+    <div class="modal-hd">
+      <h2 id="mSectorTitle">Nuevo Sector</h2>
+      <button class="modal-x" onclick="closeModal('mSector')">✕</button>
+    </div>
+    <div class="modal-bd">
+      <input type="hidden" id="secId"/>
+      <div class="form-grid">
+        <div class="fg"><label>Nombre *</label><input id="secNombre" placeholder="Frutas y Verduras"/></div>
+        <div class="fg"><label>Encargado</label><input id="secEnc" placeholder="Nombre del responsable"/></div>
+        <div class="fg"><label>Capacidad (puestos)</label><input id="secCap" type="number" placeholder="20" min="1"/></div>
+        <div class="fg"><label>Estado</label>
+          <select id="secActivo">
+            <option value="true">Activo</option>
+            <option value="false">Inactivo</option>
+          </select>
+        </div>
+        <div class="fg fg-full"><label>Descripción</label><input id="secDesc" placeholder="Descripción del sector"/></div>
+      </div>
+      <p class="form-err" id="errSector"></p>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-ghost" onclick="closeModal('mSector')">Cancelar</button>
+      <button class="btn-primary" onclick="saveSector()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Delete -->
+<div class="modal-bg" id="mDelete">
+  <div class="modal modal-sm">
+    <div class="modal-hd danger-hd">
+      <h2>Confirmar eliminación</h2>
+      <button class="modal-x" onclick="closeModal('mDelete')">✕</button>
+    </div>
+    <div class="modal-bd">
+      <!-- Icono / avatar de lo que se va a eliminar -->
+      <div id="deleteVisual" style="display:none;justify-content:center;margin-bottom:18px;">
+        <div id="deleteAvatarWrap" style="width:56px;height:56px;border-radius:50%;background:var(--pink);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:#fff;overflow:hidden;border:3px solid rgba(239,68,68,.35);box-shadow:0 0 0 6px rgba(239,68,68,.08);"></div>
+      </div>
+      <!-- Título del elemento -->
+      <p id="deleteLabel" style="display:none;text-align:center;font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:6px;"></p>
+      <!-- Mensaje de advertencia -->
+      <div style="display:flex;align-items:flex-start;gap:10px;background:var(--red-dim);border:1px solid rgba(239,68,68,.25);border-radius:8px;padding:12px 14px;margin-top:4px;">
+        <svg viewBox="0 0 24 24" width="18" height="18" style="flex-shrink:0;margin-top:1px" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <p id="deleteMsg" style="color:var(--red);font-size:.8rem;line-height:1.6;margin:0;"></p>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-ghost" onclick="closeModal('mDelete')">Cancelar</button>
+      <button class="btn-danger" id="btnDel">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Modal Admins -->
+<div class="modal-bg" id="mAdmin">
+  <div class="modal modal-lg">
+    <div class="modal-hd">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <h2>Gestión de Administradores</h2>
+        <span id="adminOnlineCount" style="font-size:.7rem;font-weight:600;color:var(--text-dim);"></span>
+      </div>
+      <button class="modal-x" onclick="closeAdminPanel()">&#x2715;</button>
+    </div>
+    <div class="modal-bd">
+      <p style="font-size:.8rem;color:var(--text-muted);margin-bottom:16px;">
+        El <strong style="color:var(--pink)">Superadmin</strong> controla todos los permisos. Los admins regulares solo pueden gestionar si se les otorga permiso explícito.
+      </p>
+
+      <!-- Formulario nuevo admin -->
+      <div id="addAdminSection" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-bottom:20px;">
+        <div style="font-size:.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;">Nuevo administrador</div>
+        <div class="form-grid">
+          <div class="fg"><label>Usuario *</label><input id="newAdminUser" placeholder="nombre_admin"/></div>
+          <div class="fg"><label>Contraseña * (mín. 6 caracteres)</label><input id="newAdminPass" type="password" placeholder="Contraseña segura"/></div>
+        </div>
+        <p class="form-err" id="adminFormErr"></p>
+        <button class="btn-primary" onclick="saveNewAdmin()" style="margin-top:10px;">Agregar Administrador</button>
+      </div>
+
+      <!-- Lista de admins -->
+      <div style="font-size:.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">Administradores actuales</div>
+      <table style="width:100%;border-collapse:collapse;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border);">
+            <th style="text-align:left;padding:8px 12px;font-size:.72rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;">Usuario</th>
+            <th style="text-align:left;padding:8px 12px;font-size:.72rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;">Rol / Permisos</th>
+            <th style="padding:8px 12px;"></th>
+          </tr>
+        </thead>
+        <tbody id="adminListBody"></tbody>
+      </table>
+      <p style="font-size:.7rem;color:var(--text-dim);margin-top:14px;">
+        💡 Haz clic en los chips de permisos para activarlos o desactivarlos (solo Superadmin).
+      </p>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-ghost" onclick="closeAdminPanel()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /#appRoot -->
+
+<!-- Modal Perfil (foto de perfil propia) -->
+<div class="modal-bg" id="mProfile">
+  <div class="modal modal-sm">
+    <div class="modal-hd">
+      <h2>Mi perfil</h2>
+      <button class="modal-x" onclick="closeProfileModal()">&#x2715;</button>
+    </div>
+    <div class="modal-bd" style="text-align:center;">
+
+      <!-- Preview avatar grande -->
+      <div style="position:relative;display:inline-block;margin-bottom:20px;">
+        <div id="profileAvatarPreview" style="width:88px;height:88px;border-radius:50%;background:var(--pink);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;color:#fff;overflow:hidden;border:3px solid rgba(233,30,140,.4);box-shadow:0 8px 24px rgba(233,30,140,.3);margin:0 auto;"></div>
+        <!-- Botón cámara superpuesto -->
+        <label for="avatarFileInput" style="position:absolute;bottom:0;right:0;width:26px;height:26px;background:var(--pink);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4);border:2px solid var(--surface)" title="Cambiar foto">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </label>
+        <input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="handleAvatarFile(event)"/>
+      </div>
+
+      <div style="font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:3px;" id="profileModalName">—</div>
+      <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:20px;" id="profileModalRole">—</div>
+
+      <!-- Estado de subida -->
+      <div id="profileUploadStatus" style="display:none;font-size:.78rem;color:var(--text-muted);margin-bottom:12px;"></div>
+
+      <!-- Crop info -->
+      <p style="font-size:.72rem;color:var(--text-dim);line-height:1.5;">
+        Formatos: JPG, PNG, WEBP · Máx. 2 MB<br>
+        La imagen se recortará en círculo automáticamente.
+      </p>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-ghost" onclick="closeProfileModal()">Cancelar</button>
+      <button class="btn-primary" id="btnSaveAvatar" onclick="saveAvatar()" disabled style="opacity:.5">Guardar foto</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
